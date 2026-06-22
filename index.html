@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intel Sustainability Summit — Check-In</title>
+
+  <!-- Google Fonts: same family used on the timeline page for brand consistency -->
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ════════════════════════════════════════════════
+       RESET & BASE
+    ════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --intel-blue:   #0071c5;
+      --intel-blue-d: #005a9e;
+      --navy:         #0a1e42;
+      --bg:           #e9edf2;
+      --card:         #ffffff;
+      --ink:          #0a1628;
+      --muted:        #5a6472;
+
+      /* Team accent colors */
+      --water: #00aaff;   /* Team Water Wise   */
+      --zero:  #14a058;   /* Team Net Zero     */
+      --power: #f5a623;   /* Team Renewables   */
+
+      --goal: 50;         /* attendance goal (informational; real value lives in JS) */
+    }
+
+    body {
+      font-family: 'Open Sans', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* ════════════════════════════════════════════════
+       HEADER — mirrors the timeline page's glassy navy hero
+    ════════════════════════════════════════════════ */
+    header {
+      background: var(--navy);
+      color: #fff;
+      text-align: center;
+      padding: 2.4rem 1.5rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(110deg,
+        transparent 15%, rgba(255,255,255,0.04) 28%,
+        rgba(255,255,255,0.14) 36%, rgba(255,255,255,0.05) 44%,
+        transparent 60%, rgba(255,255,255,0.10) 78%, transparent 90%);
+      pointer-events: none;
+    }
+    header > * { position: relative; z-index: 1; }
+
+    .brand {
+      font-weight: 800;
+      letter-spacing: 1px;
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+    .brand span { color: #4db8ff; } /* the "intel" blue dot/accent feel */
+
+    header h1 {
+      font-size: clamp(26px, 4.5vw, 44px);
+      font-weight: 800;
+      letter-spacing: 1px;
+      line-height: 1.1;
+      text-shadow: 0 0 28px rgba(120,190,255,0.4), 0 2px 8px rgba(0,0,0,0.6);
+    }
+    .header-divider {
+      width: 56px; height: 3px; border-radius: 2px;
+      margin: 0.9rem auto;
+      background: linear-gradient(90deg, transparent, #fff, transparent);
+      box-shadow: 0 0 14px rgba(180,230,255,0.7);
+    }
+    header p {
+      font-weight: 300;
+      font-size: clamp(14px, 1.4vw, 17px);
+      max-width: 540px;
+      margin: 0 auto;
+      line-height: 1.7;
+      color: rgba(255,255,255,0.92);
+    }
+
+    /* ════════════════════════════════════════════════
+       LAYOUT
+    ════════════════════════════════════════════════ */
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3.5rem;
+    }
+    .panel {
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 3px 16px rgba(10,30,66,0.08);
+      padding: 1.6rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .panel h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 1rem;
+    }
+
+    /* ── Check-in form ── */
+    .check-in-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .field { flex: 1 1 200px; display: flex; flex-direction: column; }
+    label {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.4px;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    input[type="text"], select {
+      font-family: inherit;
+      font-size: 1rem;
+      padding: 0.7rem 0.85rem;
+      border: 1.5px solid #d3dae3;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--intel-blue);
+      box-shadow: 0 0 0 3px rgba(0,113,197,0.18);
+    }
+    .btn {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 0.7rem 1.6rem;
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.12s;
+      align-self: flex-end;
+    }
+    .btn-primary { background: var(--intel-blue); color: #fff; }
+    .btn-primary:hover { background: var(--intel-blue-d); transform: translateY(-1px); }
+    .btn-ghost {
+      background: transparent; color: var(--muted);
+      border: 1.5px solid #d3dae3; font-weight: 600; font-size: 0.85rem;
+      padding: 0.5rem 1rem;
+    }
+    .btn-ghost:hover { border-color: var(--muted); color: var(--ink); }
+
+    /* ── Greeting message ── */
+    .greeting {
+      margin-top: 1rem;
+      padding: 0.85rem 1.1rem;
+      border-radius: 10px;
+      background: #e8f3fc;
+      border-left: 4px solid var(--intel-blue);
+      color: var(--intel-blue-d);
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    .greeting.show { opacity: 1; transform: translateY(0); }
+
+    /* ── Attendance counter + progress ── */
+    .count-headline {
+      display: flex; align-items: baseline; gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+    .count-headline .big {
+      font-size: 2.6rem; font-weight: 800; color: var(--intel-blue);
+      line-height: 1;
+    }
+    .count-headline .of { font-size: 1rem; color: var(--muted); font-weight: 600; }
+
+    .progress-track {
+      width: 100%; height: 16px;
+      background: #e3e8ef;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--intel-blue), #00aaff);
+      transition: width 0.45s cubic-bezier(0.4,0,0.2,1);
+    }
+    .progress-caption {
+      margin-top: 0.5rem; font-size: 0.82rem; color: var(--muted);
+    }
+
+    /* ── Team cards (the "race") ── */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+    .team-card {
+      border-radius: 14px;
+      padding: 1.2rem 1rem;
+      background: #fff;
+      border: 1px solid #e6ebf1;
+      border-top: 4px solid var(--team, var(--intel-blue));
+      text-align: center;
+      transition: transform 0.18s, box-shadow 0.18s;
+    }
+    .team-card.leading {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 26px rgba(10,30,66,0.14);
+    }
+    .team-card .team-name {
+      font-size: 0.9rem; font-weight: 700; color: var(--ink);
+      margin-bottom: 0.4rem;
+    }
+    .team-card .team-count {
+      font-size: 2.2rem; font-weight: 800; color: var(--team);
+      line-height: 1;
+    }
+    .team-card .team-bar {
+      margin-top: 0.7rem; height: 8px; border-radius: 999px;
+      background: #eef1f5; overflow: hidden;
+    }
+    .team-card .team-bar > span {
+      display: block; height: 100%; width: 0%;
+      background: var(--team); border-radius: 999px;
+      transition: width 0.45s ease;
+    }
+    .leader-tag {
+      display: inline-block; margin-top: 0.55rem;
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--team);
+      opacity: 0;
+    }
+    .team-card.leading .leader-tag { opacity: 1; }
+
+    /* ── Celebration banner ── */
+    .celebration {
+      display: none;
+      margin-bottom: 1.5rem;
+      padding: 1.3rem 1.4rem;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--navy), var(--intel-blue));
+      color: #fff;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,113,197,0.3);
+    }
+    .celebration.show { display: block; animation: pop 0.4s ease; }
+    .celebration h2 { color: #fff; font-size: 1.3rem; margin-bottom: 0.3rem; }
+    .celebration p { font-weight: 300; color: rgba(255,255,255,0.95); }
+    @keyframes pop {
+      0%   { transform: scale(0.95); opacity: 0; }
+      60%  { transform: scale(1.02); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ── Attendee list ── */
+    .attendee-list { list-style: none; }
+    .attendee-list li {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.65rem 0.2rem;
+      border-bottom: 1px solid #eef1f5;
+      font-size: 0.95rem;
+    }
+    .attendee-list li:last-child { border-bottom: none; }
+    .attendee-list .who { font-weight: 600; }
+    .attendee-list .tag {
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.3px;
+      padding: 0.25rem 0.7rem; border-radius: 999px; color: #fff;
+    }
+    .empty-state { color: var(--muted); font-size: 0.9rem; padding: 0.5rem 0; }
+
+    .list-head {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    /* ── Accessibility & responsive ── */
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+    @media (max-width: 560px) {
+      .team-grid { grid-template-columns: 1fr; }
+      .btn { width: 100%; align-self: stretch; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ════════════ HEADER ════════════ -->
+  <header>
+    <div class="brand">intel<span>.</span> Sustainability Summit</div>
+    <h1>Welcome &amp; Check-In</h1>
+    <div class="header-divider" aria-hidden="true"></div>
+    <p>Check in to mark your attendance and earn points for your sustainability team. Reducing emissions, conserving water, building a better future — together.</p>
+  </header>
+
+  <main>
+
+    <!-- ════════════ CELEBRATION (hidden until goal hit) ════════════ -->
+    <div class="celebration" id="celebration" role="status" aria-live="polite"></div>
+
+    <!-- ════════════ CHECK-IN FORM ════════════ -->
+    <section class="panel" aria-labelledby="checkin-heading">
+      <h2 id="checkin-heading">Check in an attendee</h2>
+
+      <!-- Using a real <form> so Enter-to-submit works for keyboard users -->
+      <form id="checkInForm" class="check-in-row" novalidate>
+        <div class="field">
+          <label for="attendeeName">Attendee name</label>
+          <input type="text" id="attendeeName" placeholder="e.g. Jane Smith"
+                 autocomplete="off" required />
+        </div>
+        <div class="field">
+          <label for="teamSelect">Team</label>
+          <select id="teamSelect" required>
+            <option value="water">🌊 Team Water Wise</option>
+            <option value="zero">🌿 Team Net Zero</option>
+            <option value="power">⚡ Team Renewables</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Check in</button>
+      </form>
+
+      <!-- Personalized greeting drops in here on each check-in -->
+      <div class="greeting" id="greeting" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- ════════════ ATTENDANCE + PROGRESS ════════════ -->
+    <section class="panel" aria-labelledby="progress-heading">
+      <h2 id="progress-heading">Total attendance</h2>
+      <div class="count-headline">
+        <span class="big" id="attendeeCount">0</span>
+        <span class="of">of <span id="goalLabel">50</span> attendees</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0" id="progressBarRole">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <p class="progress-caption" id="progressCaption">0% to goal</p>
+    </section>
+
+    <!-- ════════════ TEAM TRACKER (the race) ════════════ -->
+    <section class="panel" aria-labelledby="teams-heading">
+      <h2 id="teams-heading">Team turnout</h2>
+      <div class="team-grid">
+
+        <div class="team-card" id="card-water" style="--team: var(--water);">
+          <div class="team-name">🌊 Team Water Wise</div>
+          <div class="team-count" id="waterCount">0</div>
+          <div class="team-bar"><span id="waterBar"></span></div>
+          <span class="leader-tag">● In the lead</span>
+        </div>
+
+        <div class="team-card" id="card-zero" style="--team: var(--zero);">
+          <div class="team-name">🌿 Team Net Zero</div>
+          <div class="team-count" id="zeroCount">0</div>
+          <div class="team-bar"><span id="zeroBar"></span></div>
+          <span class="leader-tag">● In the lead</span>
+        </div>
+
+        <div class="team-card" id="card-power" style="--team: var(--power);">
+          <div class="team-name">⚡ Team Renewables</div>
+          <div class="team-count" id="powerCount">0</div>
+          <div class="team-bar"><span id="powerBar"></span></div>
+          <span class="leader-tag">● In the lead</span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ════════════ ATTENDEE LIST ════════════ -->
+    <section class="panel" aria-labelledby="list-heading">
+      <div class="list-head">
+        <h2 id="list-heading" style="margin-bottom:0;">Who's here</h2>
+        <button type="button" class="btn btn-ghost" id="resetBtn">Reset event</button>
+      </div>
+      <ul class="attendee-list" id="attendeeList" style="margin-top:1rem;">
+        <li class="empty-state" id="emptyState">No check-ins yet — be the first!</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <script>
+  /* ══════════════════════════════════════════════════════════
+     INTEL SUMMIT CHECK-IN  —  app logic
+     ------------------------------------------------------------
+     Data flows in one direction:
+       1. A check-in pushes an attendee object into `state.attendees`
+       2. We recompute team counts + total from that single array
+       3. render() paints every piece of UI from `state`
+       4. We save `state` to localStorage so a refresh keeps the data
+     Keeping one source of truth (the attendees array) means the
+     counters, progress bar, team cards, and list can never disagree.
+     ══════════════════════════════════════════════════════════ */
+
+  // ---- Config -------------------------------------------------
+  const GOAL = 50;                 // attendance goal for the summit
+  const STORAGE_KEY = "intelSummitCheckIn";
+
+  // Maps the <select> value to display info for each team.
+  const TEAMS = {
+    water: { name: "Team Water Wise", color: "var(--water)", countId: "waterCount", barId: "waterBar", cardId: "card-water" },
+    zero:  { name: "Team Net Zero",   color: "var(--zero)",  countId: "zeroCount",  barId: "zeroBar",  cardId: "card-zero"  },
+    power: { name: "Team Renewables", color: "var(--power)", countId: "powerCount", barId: "powerBar", cardId: "card-power" }
+  };
+
+  // ---- DOM references ----------------------------------------
+  const form          = document.getElementById("checkInForm");
+  const nameInput     = document.getElementById("attendeeName");
+  const teamSelect    = document.getElementById("teamSelect");
+  const greetingEl     = document.getElementById("greeting");
+  const attendeeCountEl = document.getElementById("attendeeCount");
+  const progressFill   = document.getElementById("progressFill");
+  const progressRole   = document.getElementById("progressBarRole");
+  const progressCaption = document.getElementById("progressCaption");
+  const celebrationEl  = document.getElementById("celebration");
+  const listEl         = document.getElementById("attendeeList");
+  const resetBtn       = document.getElementById("resetBtn");
+  document.getElementById("goalLabel").textContent = GOAL;
+
+  // ---- State (the single source of truth) --------------------
+  // Each attendee = { name: "Jane", team: "water" }
+  let state = { attendees: [] };
+  let celebrated = false;  // so the celebration only fires once
+
+  /* ----------------------------------------------------------
+     load() — pull saved state from localStorage on page open.
+     Wrapped in try/catch because storage can be unavailable
+     (private mode) or hold corrupted JSON.
+  ---------------------------------------------------------- */
+  function load() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.attendees)) {
+          state.attendees = parsed.attendees;
+        }
+      }
+    } catch (err) {
+      console.warn("Could not load saved data:", err);
+    }
+  }
+
+  /* save() — persist current state so a refresh keeps everything. */
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (err) {
+      console.warn("Could not save data:", err);
+    }
+  }
+
+  /* ----------------------------------------------------------
+     teamCounts() — derive per-team totals from the attendees
+     array. Computed on demand instead of stored separately, so
+     the numbers can never drift out of sync with the list.
+  ---------------------------------------------------------- */
+  function teamCounts() {
+    const counts = { water: 0, zero: 0, power: 0 };
+    state.attendees.forEach(a => { counts[a.team]++; });
+    return counts;
+  }
+
+  /* ----------------------------------------------------------
+     render() — paint the entire UI from state. Called after
+     every change. Cheap to run because the data set is small.
+  ---------------------------------------------------------- */
+  function render() {
+    const total  = state.attendees.length;
+    const counts = teamCounts();
+
+    // 1) Total counter
+    attendeeCountEl.textContent = total;
+
+    // 2) Progress bar — capped at 100% so going over goal looks full
+    const pct = Math.min((total / GOAL) * 100, 100);
+    progressFill.style.width = pct + "%";
+    progressRole.setAttribute("aria-valuenow", total);
+    progressCaption.textContent = total >= GOAL
+      ? "Goal reached! 🎉"
+      : Math.round(pct) + "% to goal";
+
+    // 3) Team counts, mini-bars, and the "leading" highlight
+    const leader = leadingTeam(counts);
+    Object.keys(TEAMS).forEach(key => {
+      const t = TEAMS[key];
+      document.getElementById(t.countId).textContent = counts[key];
+      // each team bar is relative to the goal so the three cards race fairly
+      document.getElementById(t.barId).style.width =
+        Math.min((counts[key] / GOAL) * 100, 100) + "%";
+      document.getElementById(t.cardId)
+        .classList.toggle("leading", leader === key && counts[key] > 0);
+    });
+
+    // 4) Attendee list (newest first)
+    renderList();
+
+    // 5) Celebration when the goal is hit
+    if (total >= GOAL && !celebrated) {
+      showCelebration(leader, counts[leader]);
+      celebrated = true;
+    } else if (total < GOAL) {
+      celebrated = false;            // allow it to fire again if reset
+      celebrationEl.classList.remove("show");
+    }
+  }
+
+  /* leadingTeam() — returns the key of the team with the most
+     attendees. Ties resolve to the first team checked. */
+  function leadingTeam(counts) {
+    return Object.keys(counts).reduce((lead, key) =>
+      counts[key] > counts[lead] ? key : lead, "water");
+  }
+
+  /* renderList() — rebuild the attendee list, newest at the top. */
+  function renderList() {
+    listEl.innerHTML = "";
+    if (state.attendees.length === 0) {
+      listEl.innerHTML = '<li class="empty-state">No check-ins yet — be the first!</li>';
+      return;
+    }
+    // slice().reverse() so we don't mutate the real array order
+    state.attendees.slice().reverse().forEach(a => {
+      const li = document.createElement("li");
+      const who = document.createElement("span");
+      who.className = "who";
+      who.textContent = a.name;
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.style.background = TEAMS[a.team].color;
+      tag.textContent = TEAMS[a.team].name;
+      li.append(who, tag);
+      listEl.appendChild(li);
+    });
+  }
+
+  /* showGreeting() — personalized welcome on each check-in. */
+  function showGreeting(name, teamKey) {
+    greetingEl.textContent = `Welcome, ${name}! You're checked in with ${TEAMS[teamKey].name}. 🎉`;
+    greetingEl.classList.add("show");
+  }
+
+  /* showCelebration() — banner naming the winning team at goal. */
+  function showCelebration(teamKey, count) {
+    celebrationEl.innerHTML =
+      `<h2>🎉 We hit ${GOAL} check-ins!</h2>` +
+      `<p><strong>${TEAMS[teamKey].name}</strong> is leading the summit with ${count} attendees. Great turnout!</p>`;
+    celebrationEl.classList.add("show");
+  }
+
+  /* ----------------------------------------------------------
+     checkIn() — the core action. Validates input, updates the
+     single source of truth, saves, then re-renders.
+  ---------------------------------------------------------- */
+  function checkIn(name, teamKey) {
+    state.attendees.push({ name: name, team: teamKey });
+    save();
+    render();
+    showGreeting(name, teamKey);
+  }
+
+  // ---- Events -------------------------------------------------
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const name = nameInput.value.trim();
+    const teamKey = teamSelect.value;
+
+    // simple guard: don't check in a blank name
+    if (name === "") {
+      nameInput.focus();
+      return;
+    }
+    checkIn(name, teamKey);
+
+    // reset the input for the next attendee, keep team selection
+    nameInput.value = "";
+    nameInput.focus();
+  });
+
+  resetBtn.addEventListener("click", () => {
+    if (confirm("Clear all check-ins for this event? This can't be undone.")) {
+      state.attendees = [];
+      celebrated = false;
+      celebrationEl.classList.remove("show");
+      greetingEl.classList.remove("show");
+      save();
+      render();
+    }
+  });
+
+  // ---- Boot ---------------------------------------------------
+  load();     // restore any saved attendees
+  render();   // paint the UI to match
+  </script>
+
+</body>
+</html>
